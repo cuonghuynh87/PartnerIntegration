@@ -1,0 +1,21 @@
+## .NET
+bin/
+obj/
+out/
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+*.user
+*.suo
+.vs/
+.vscode/
+*.coverage
+coverage*.xml
+coverage*.json
+
+## Rider
+.idea/
+
+## OS
+.DS_Store
+Thumbs.db

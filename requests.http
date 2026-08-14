@@ -1,0 +1,52 @@
+### Partner Integration BFF - sample requests
+### Use the VS Code "REST Client" extension or JetBrains HTTP client.
+
+@baseUrl = http://localhost:8080
+
+### 1. Mint a development JWT (only available when ASPNETCORE_ENVIRONMENT=Development).
+###    Copy the "access_token" from the response into @token below.
+POST {{baseUrl}}/api/v1/dev/token
+
+@token = PASTE_THE_access_token_FROM_STEP_1_HERE
+
+### 2. Happy path - valid, verified transaction (expect 202 Accepted).
+POST {{baseUrl}}/api/v1/partner/transactions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "partnerId": "P-1001",
+  "transactionReference": "TXN-99823",
+  "amount": 250.00,
+  "currency": "USD",
+  "timestamp": "2024-05-10T14:30:00Z"
+}
+
+### 3. Validation failure - amount <= 0 (expect 400 Bad Request).
+POST {{baseUrl}}/api/v1/partner/transactions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "partnerId": "P-1001",
+  "transactionReference": "TXN-0",
+  "amount": 0,
+  "currency": "USD",
+  "timestamp": "2024-05-10T14:30:00Z"
+}
+
+### 4. Validation failure - invalid currency (expect 400 Bad Request).
+POST {{baseUrl}}/api/v1/partner/transactions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "partnerId": "P-1001",
+  "transactionReference": "TXN-CUR",
+  "amount": 10,
+  "currency": "DOLLARS",
+  "timestamp": "2024-05-10T14:30:00Z"
+}
+
+### 5. Directly hit the mock verification API a few times to observe the ~30% timeout.
+GET {{baseUrl}}/api/v1/mock/partner-verification/P-1001
